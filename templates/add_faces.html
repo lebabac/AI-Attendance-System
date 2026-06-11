@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Quản Lý Dữ Liệu Khuôn Mặt</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      body {
+        background-color: #f0f2f5;
+        margin: 0;
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .container {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        width: 100%;
+        max-width: 900px;
+      }
+      h2 {
+        text-align: center;
+        color: #333;
+        margin-top: 0;
+        margin-bottom: 25px;
+      }
+
+      /* Thông báo */
+      .alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: center;
+        font-weight: bold;
+      }
+      .alert.success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+      .alert.error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+
+      /* Bảng danh sách */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+      th,
+      td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #eaeaea;
+        vertical-align: middle;
+      }
+      th {
+        background-color: #f8f9fa;
+        color: #495057;
+        font-weight: 600;
+      }
+      tr:hover {
+        background-color: #fcfcfc;
+      }
+
+      /* Nhãn trạng thái */
+      .badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+        display: inline-block;
+      }
+      .badge-success {
+        background-color: #e0f8e9;
+        color: #198754;
+        border: 1px solid #198754;
+      }
+      .badge-danger {
+        background-color: #fceded;
+        color: #dc3545;
+        border: 1px solid #dc3545;
+      }
+
+      /* Nút và Form */
+      .upload-form {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      input[type="file"] {
+        font-size: 13px;
+        max-width: 200px;
+        cursor: pointer;
+      }
+
+      button {
+        background-color: #0d6efd;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+        white-space: nowrap;
+      }
+      button:hover {
+        background-color: #0b5ed7;
+        transform: translateY(-1px);
+      }
+      button.update-btn {
+        background-color: #6c757d;
+      }
+      button.update-btn:hover {
+        background-color: #5c636a;
+      }
+
+      .back-link {
+        display: block;
+        text-align: center;
+        margin-top: 25px;
+        color: #6c757d;
+        text-decoration: none;
+        font-weight: bold;
+      }
+      .back-link:hover {
+        color: #0d6efd;
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>🧑‍🎓 Quản Lý Dữ Liệu Ảnh Sinh Viên</h2>
+
+      {% if message %}
+      <div class="alert {{ msg_type }}">{{ message }}</div>
+      {% endif %}
+<div style="background: #e9ecef; padding: 20px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 15px;">
+    <form action="/add_faces" method="GET" style="display: flex; align-items: center; gap: 10px; flex-grow: 1;">
+        <label><b>🔍 Lọc theo lớp:</b></label>
+        <select name="class_filter" style="width: 200px; padding: 8px;" onchange="this.form.submit()">
+            <option value="">-- Tất cả các lớp --</option>
+            {% for cls in classes %}
+                <option value="{{ cls }}" {% if selected_class == cls %}selected{% endif %}>{{ cls }}</option>
+            {% endfor %}
+        </select>
+    </form>
+    
+    {% if selected_class %}
+        <a href="/export_excel?class_name={{ selected_class }}" style="background-color: #198754; color: white; padding: 9px 15px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px;">
+            📊 Xuất Excel Lớp {{ selected_class }}
+        </a>
+    {% endif %}
+</div>
+      <table>
+        <thead>
+          <tr>
+            <th>MSSV</th>
+            <th>Họ và Tên</th>
+            <th>Trạng thái</th>
+            <th>Hành động (Thêm/Sửa ảnh)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sv in students %}
+          <tr>
+            <td><b>{{ sv[0] }}</b></td>
+            <td>{{ sv[1] }}</td>
+
+            <td>
+              {% if sv[2] %}
+              <span class="badge badge-success">✔️ Đã có ảnh</span>
+              {% else %}
+              <span class="badge badge-danger">❌ Thiếu ảnh</span>
+              {% endif %}
+            </td>
+
+            <td>
+              <form
+                action="/add_faces"
+                method="POST"
+                enctype="multipart/form-data"
+                class="upload-form"
+              >
+                <input type="hidden" name="student_id" value="{{ sv[0] }}" />
+                <input
+                  type="file"
+                  name="files"
+                  accept="image/*"
+                  multiple
+                  required
+                  title="Chọn từ 3-5 ảnh"
+                />
+
+                {% if sv[2] %}
+                <button type="submit" class="update-btn">Cập nhật lại</button>
+                {% else %}
+                <button type="submit">🚀 Tải lên</button>
+                {% endif %}
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <a href="/" class="back-link">⬅ Quay lại Trang chủ</a>
+    </div>
+  </body>
+</html>

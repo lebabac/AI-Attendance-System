@@ -1,0 +1,22 @@
+# Bỏ qua môi trường ảo và rác của Python
+venv/
+env/
+__pycache__/
+*.pyc
+encodings.pkl
+
+# Bỏ qua rác của Node.js (Cho bản V2 sắp tới)
+node_modules/
+npm-debug.log
+
+# BẢO MẬT: Không đẩy file chứa Token/Mật khẩu
+.env
+
+# DỮ LIỆU NHẠY CẢM: Không đẩy ảnh khuôn mặt sinh viên và thư mục người lạ
+images/
+CanhBaoNguoiLa/
+*.jpg
+*.png
+
+# Bỏ qua file DB nếu dùng SQLite (Với MySQL thì không sao, nhưng cứ cấu hình cho an toàn)
+*.sqlite3
